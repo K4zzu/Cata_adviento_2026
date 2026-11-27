@@ -22,32 +22,6 @@
   pointer-events: none;
 }
 
-.garden__link {
-  position: absolute;
-  left: 28px;
-  bottom: 95px;
-  font: 17px ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace;
-  line-height: 1;
-  color: rgb(255, 122, 182);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: none;
-  /* zona táctil cómoda sin mover el texto */
-  padding: 12px 0;
-  margin: -12px 0;
-}
-
-.garden__link:hover,
-.garden__link:focus-visible {
-  color: #fff;
-  text-decoration: underline;
-}
-
-.garden__link:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
-}
-
 .garden__cursor {
   position: fixed;
   left: 0;
@@ -83,8 +57,7 @@
 
 /* en pantallas táctiles no hay cursor que ocultar */
 @media (hover: none) {
-  .garden,
-  .garden__link {
+  .garden {
     cursor: auto;
   }
 }

@@ -24,13 +24,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export class GardenEngine {
   /**
-   * @param {object} els  elementos del DOM: root, gl, hud, link, cursor, cursorIn, safe
+   * @param {object} els  elementos del DOM: root, gl, hud, cursor, cursorIn, safe
    * @param {object} [opts] glow, trail (bool) y density (0.5–2)
    */
   constructor(els, opts = {}) {
     this.els = els;
     this.opts = { glow: true, trail: true, density: 1, ...opts };
-    this.alive = true; this.clock = 0; this.lastF = -1; this.paused = false; this.stats = null;
+    this.alive = true; this.clock = 0; this.lastF = -1; this.paused = false;
     this.readSafeArea();
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('resize', this.onResize);
@@ -166,9 +166,7 @@ export class GardenEngine {
     // hojas de texto: frases empacadas por renglón dentro del corazón
     const mc = document.createElement('canvas').getContext('2d'); mc.font = this.FONT;
     const wd = data.map(p => mc.measureText(p[1]).width), use = new Array(data.length).fill(0);
-    const letters = data.map(p => Array.from(p[1]).filter(ch => ch.trim()).length);
     const all = data.map((_, i) => i);
-    let nPhr = 0, nLet = 0;
     const pack = (Wd, pool, rep) => {
       let best = null;
       for (let a = 0; a < 60; a++) {
@@ -195,7 +193,7 @@ export class GardenEngine {
         const b = pack(sp.x1 - sp.x0, pool, rep); if (!b) continue;
         const n = b.row.length, gap = n > 1 ? GAP + b.rem / (n - 1) : 0; let cx = n > 1 ? sp.x0 : sp.x0 + b.rem / 2;
         for (const k of b.row) {
-          use[k]++; nPhr++; nLet += letters[k];
+          use[k]++;
           x.fillText(data[k][1], cx, sp.y + 10.5);
           const st = 0.1 + rnd() * 2.4, rtl = RTL.has(data[k][0]), ww = wd[k];
           const px0 = Math.max(0, Math.floor((cx - gap / 2) * S)), px1 = Math.min(tw, Math.ceil((cx + ww + gap / 2) * S));
@@ -232,7 +230,6 @@ export class GardenEngine {
     let shortPool = all.filter(k => wd[k] < 115); if (shortPool.length < 8) shortPool = all.slice().sort((a, b) => wd[a] - wd[b]).slice(0, 30);
     const sideS = L * S <= maxTex ? 1 : maxTex / (L * S);
     const side = makeSheet(L * sideS, 44, [{ x0: 0, x1: L * sideS - GAP, y: 1 }, { x0: 0, x1: L * sideS - GAP, y: 22 }], shortPool, true, null);
-    this.stats = { langs: data.length, phrases: nPhr, letters: nLet };
 
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const prog = (vs, fs) => {
@@ -451,13 +448,12 @@ export class GardenEngine {
     const rnd = mulberry32(77123);
     const X0 = -R.vx / R.sc, X1 = W - X0, Y1 = H + R.vy / R.sc, inst = [], dens = this.opts.density;
     const SC = [0.14, 0.17, 0.21, 0.26, 0.32, 0.4, 0.52, 0.68], TOP = [0.02, 0.11, 0.2, 0.3, 0.41, 0.53, 0.67, 0.84], DIM = [0.2, 0.26, 0.33, 0.42, 0.54, 0.68, 0.84, 1];
-    const hu = this.hudU / R.sc, Y0 = -R.vy / R.sc;
+    const Y0 = -R.vy / R.sc;
     for (let i = 0; i < 8; i++) {
       const f = i / 7, s = SC[i], baseY = Y0 + (Y1 - Y0) * TOP[i] + 660 * s, dim = DIM[i], step = (620 + 230 * (1 - f)) * s / dens;
       for (let x = X0 - step * rnd(); x < X1 + step; x += step * (0.75 + 0.5 * rnd())) {
         const by = baseY + (rnd() - 0.5) * 80 * s, v = rnd() * 4 | 0, front = by > 870;
         if (front) { const yy = Math.round(by - 620 * s), h = yy >= 0 && yy < H ? R.hw[yy] : 0; if (h > 0 && Math.abs(x - CX) < h + 190 * s) continue; }
-        if (x - X0 - 150 * s < 250 * hu && by - 660 * s > Y1 - 200 * hu) continue; // deja libre la esquina del texto
         inst.push({ x, by, s, dim, v, front, lean: 0, vel: 0, glow: 0 });
       }
     }
@@ -471,22 +467,15 @@ export class GardenEngine {
     const c = this.els.hud; if (!c) return;
     const x = c.getContext('2d'), u = this.hudU || 1, LW = c.width / u, LH = c.height / u;
     const toLog = c.width / innerWidth / u; // px CSS → px lógicos del HUD
-    const sT = this.safeT * toLog, sB = this.safeB * toLog;
+    const sB = this.safeB * toLog;
     x.setTransform(u, 0, 0, u, 0, 0); x.clearRect(0, 0, LW, LH);
-    {
-      const a = this.els.link, k = u * innerWidth / c.width;
-      if (a && this.linkK !== k) { this.linkK = k; a.style.left = 28 * k + 'px'; a.style.bottom = (72 * k + this.safeB) + 'px'; a.style.fontSize = 17 * k + 'px'; }
+    x.textBaseline = 'alphabetic';
+    if (this.err) {
+      // solo si el dispositivo no pudo dibujar el jardín
+      x.textAlign = 'center'; x.font = '15px ' + MONO; x.fillStyle = PINK;
+      x.fillText('no se pudo dibujar el jardín ♥', LW / 2, LH / 2);
+      return;
     }
-    { const g = x.createRadialGradient(0, LH, 60, 0, LH, 320); g.addColorStop(0, 'rgba(0,0,0,0.92)'); g.addColorStop(0.55, 'rgba(0,0,0,0.8)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, LH - 320, 320, 320); }
-    x.font = '17px ' + MONO; x.textBaseline = 'alphabetic';
-    x.fillStyle = 'rgb(120,112,128)'; x.textAlign = 'left';
-    const s = this.stats;
-    const lines = [this.err ? 'error: ' + this.err : (s ? 'languages ' + s.langs + '   phrases ' + s.phrases : 'loading…'), s ? 'letters ' + s.letters : ''];
-    lines.forEach((l, i) => x.fillText(l, 28, LH - 28 - sB - (1 - i) * 24));
-    x.fillStyle = PINK; x.textAlign = 'right';
-    const txt = 't ' + t.toFixed(2).padStart(5, '0') + 's';
-    x.fillText(txt, LW - 28, 44 + sT);
-    if ((t * 2) % 1 < 0.5) x.fillText('●', LW - 28 - x.measureText(txt).width - 10, 44 + sT);
     if (this.R && t > 5 && !this.advOpen) {
       const hy = Math.min(LH - 96 - sB, LH / 2 + 395 * this.R.sc / u + 34);
       x.textAlign = 'center'; x.font = '15px ' + MONO;
