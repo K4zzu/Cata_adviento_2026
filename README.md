@@ -1,6 +1,6 @@
 # I Love You · Adviento 2026
 
-Un jardín de rosas ASCII con un corazón 3D que dice «te amo» en 114 idiomas.
+Un jardín de rosas ASCII con un corazón 3D que dice «te quiero» en 114 idiomas.
 Al tocar el corazón se abre un calendario de adviento 3D con 24 regalos (del 1 al 24 de diciembre).
 
 Hecho con **React + Vite** (JavaScript). El jardín usa WebGL2 directamente y el calendario usa **three.js**,

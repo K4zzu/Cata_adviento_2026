@@ -1,5 +1,5 @@
 /*
- * Jardín "I Love You": un corazón 3D cromado escrito con "te amo" en 114
+ * Jardín "I Love You": un corazón 3D cromado escrito con "te quiero" en 114
  * idiomas que gira, rodeado de un jardín de rosas ASCII. Al tocar el corazón
  * se abre el calendario de adviento (cargado bajo demanda).
  *

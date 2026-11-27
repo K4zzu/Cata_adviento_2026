@@ -919,7 +919,7 @@ function refresh() {
   S.sub.textContent = n + ' de 24 abiertos' + (S.preview ? ' · modo prueba' : '');
   if (S.mode !== 'tree') return;
   var dias;
-  if (n >= 24) setHint('24 de 24 · te amo ♥');
+  if (n >= 24) setHint('24 de 24 · te quiero mucho ♥');
   else if (td === 0) { dias = daysToStart(); setHint('falta' + (dias === 1 ? ' 1 día' : 'n ' + dias + ' días') + ' · el primer regalo se abre el 1 de diciembre'); }
   else if (avail) setHint(S.layout === 'grid' ? 'toca la fecha que brilla' : 'gira el árbol · toca el regalo que brilla');
   else setHint('ya abriste todo por hoy · vuelve mañana ♥');
