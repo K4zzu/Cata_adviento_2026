@@ -1,0 +1,18 @@
+# dependencias
+node_modules/
+
+# entorno / secretos
+.env
+.env.*
+!.env.example
+
+# logs y editores
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# OJO: docs/ NO se ignora — es lo que publica GitHub Pages
