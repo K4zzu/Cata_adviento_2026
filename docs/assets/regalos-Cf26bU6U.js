@@ -32,11 +32,11 @@ Aquí está mi colección oficial (y pienso seguir ampliándola).`,fotos:[`fotos
 
 No suena con las demás, porque no es como las demás.
 
-Dale play aquí abajo, cierra los ojos y quédate un ratico conmigo.`,fotos:[`fotos/f29.jpg`,`fotos/f31.jpg`,`fotos/f30.jpg`,`fotos/f62.jpg`],razon:`porque hay canciones que ya solo suenan a ti.`,cancion:{t:`Se fue la luz`,a:`LATIN MAFIA, Jesse Baez`,url:`https://www.youtube.com/watch?v=T4CEq1nK8rY`,audio:`audio/se-fue-la-luz.mp3`,adelanto:{inicio:111.5,duracion:14}}},{d:13,obj:`gato`,titulo:`Testigos oficiales`,texto:`Tenemos tres testigos.
+Dale play aquí abajo, cierra los ojos y quédate un ratico conmigo.`,fotos:[`fotos/f29.jpg`,`fotos/f31.jpg`,`fotos/f30.jpg`,`fotos/f62.jpg`],razon:`porque hay canciones que ya solo suenan a ti.`,cancion:{t:`Se fue la luz`,a:`LATIN MAFIA, Jesse Baez`,url:`https://www.youtube.com/watch?v=T4CEq1nK8rY`,audio:`audio/se-fue-la-luz.mp3`,adelanto:{inicio:111.5,duracion:14}}},{d:13,obj:`gato`,titulo:`Testigos oficiales`,texto:`Tenemos cuatro testigos.
 
 El más chiquito es el más oficial de todos: lo vimos el mismo día que nos hicimos novios, así que él sabe cosas.
 
-A los otros dos nos los encontramos viajando, y también pueden declarar lo feliz que te ves cuando alzas algo que quieres.
+A los otros tres nos los encontramos viajando, y también pueden declarar lo feliz que te ves cuando alzas algo que quieres.
 
 Tócalo: saluda.`,fotos:[`fotos/f52.jpg`,`fotos/f37.jpg`,`fotos/f53.jpg`,`fotos/f60.jpg`],razon:`por la ternura con la que tratas todo lo que respira.`},{d:14,obj:`cupon`,titulo:`Vale por un «hoy mandas tú»`,cupon:`un día de «sí, mi amor»`,texto:`Veinticuatro horas en las que la respuesta a todo es «sí, mi amor». Úsalo con sabiduría… o sin ella.`,fotos:[`fotos/f44.jpg`,`fotos/f45.jpg`,`fotos/f28.jpg`,`fotos/f20.jpg`],razon:`porque mandas bonito.`},{d:15,obj:`luna`,titulo:`Hasta la luna y de regreso`,texto:`Yo empujo el columpio; tú encárgate de mirar lejos.
 
