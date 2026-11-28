@@ -35,6 +35,7 @@ Cada vez que cambies algo: `npm run build`, commit y push. GitHub Pages se actua
 
 - **Regalos, textos, fotos por día y canciones:** `src/data/regalos.json`
 - **Fotos:** `public/fotos/` (se citan como `fotos/fXX.jpg` en el JSON)
+- **Canción del día 12:** `public/audio/se-fue-la-luz.mp3`. En `regalos.json`, `cancion.audio` hace que suene aquí mismo (sin YouTube) y `cancion.adelanto` define el pedacito que suena al tocar la caja musical (`inicio` y `duracion` en segundos)
 - **Frases del corazón:** `src/data/idiomas.json`
 
 ## Modo prueba

@@ -80,3 +80,6 @@
 #adv .adv-mbox .adv-song b{font-size:21px}
 #adv .adv-err{position:absolute;inset:0;z-index:9;width:100%;background:#000;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;font-size:14px;line-height:1.6;color:rgb(255,170,210)}
 @media (prefers-reduced-motion:reduce){#adv .adv-hint{animation:none}}
+/* canción que suena aquí mismo (día 12) */
+#adv .adv-play{position:relative;width:100%;overflow:hidden;text-align:left;cursor:pointer}
+#adv .adv-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(255,122,182);transform-origin:0 50%;transform:scaleX(0);transition:transform .25s linear}

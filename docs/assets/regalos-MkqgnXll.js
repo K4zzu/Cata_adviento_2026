@@ -32,7 +32,7 @@ Aquí está mi colección oficial (y pienso seguir ampliándola).`,fotos:[`fotos
 
 No suena con las demás, porque no es como las demás.
 
-Dale play aquí abajo, cierra los ojos y quédate un ratico conmigo.`,fotos:[`fotos/f29.jpg`,`fotos/f31.jpg`,`fotos/f30.jpg`],razon:`porque hay canciones que ya solo suenan a ti.`,cancion:{t:`Se fue la luz`,a:`LATIN MAFIA, Jesse Baez`,url:`https://www.youtube.com/watch?v=T4CEq1nK8rY`}},{d:13,obj:`gato`,titulo:`Testigos oficiales`,texto:`Tenemos tres testigos.
+Dale play aquí abajo, cierra los ojos y quédate un ratico conmigo.`,fotos:[`fotos/f29.jpg`,`fotos/f31.jpg`,`fotos/f30.jpg`],razon:`porque hay canciones que ya solo suenan a ti.`,cancion:{t:`Se fue la luz`,a:`LATIN MAFIA, Jesse Baez`,url:`https://www.youtube.com/watch?v=T4CEq1nK8rY`,audio:`audio/se-fue-la-luz.mp3`,adelanto:{inicio:111.5,duracion:14}}},{d:13,obj:`gato`,titulo:`Testigos oficiales`,texto:`Tenemos tres testigos.
 
 El más chiquito es el más oficial de todos: lo vimos el mismo día que nos hicimos novios, así que él sabe cosas.
 

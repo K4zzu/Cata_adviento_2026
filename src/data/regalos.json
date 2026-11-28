@@ -177,7 +177,12 @@
       "cancion": {
         "t": "Se fue la luz",
         "a": "LATIN MAFIA, Jesse Baez",
-        "url": "https://www.youtube.com/watch?v=T4CEq1nK8rY"
+        "url": "https://www.youtube.com/watch?v=T4CEq1nK8rY",
+        "audio": "audio/se-fue-la-luz.mp3",
+        "adelanto": {
+          "inicio": 111.5,
+          "duracion": 14
+        }
       }
     },
     {

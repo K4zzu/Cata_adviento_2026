@@ -161,6 +161,9 @@ function makeSound(ctx, muted) {
     }, 200);
   };
   o.stopAmb = function () { clearInterval(ambT); ambT = null; };
+  // canción real (<audio>) pasando por el mismo master: respeta el botón de sonido
+  o.track = function (el) { var src = ctx.createMediaElementSource(el), g = ctx.createGain(); src.connect(g); g.connect(master); return g; };
+  o.time = function () { return ctx.currentTime; };
   o.setMuted = function (m) { o.muted = m; master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.05); };
   o.resume = function () { if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} } };
   return o;
@@ -606,8 +609,21 @@ B.cajamusical = function () {
   g.rotation.x = 0.32; g.position.y = 0.05; g.scale.setScalar(0.88);
   g.userData.tick = function (t, dt) { sp += (1 - sp) * Math.min(1, dt * 0.5); drum.rotation.x += dt * 1.4 * sp; crank.rotation.x += dt * 2.8 * sp; post.rotation.y += dt * 1.8 * sp; hh.position.y = 0.42 + Math.sin(t * 2) * 0.012; };
   g.userData.tap = function () {
-    sp = 5; S.snd.duck(0.1); var d = S.snd.melody(CAJITA, 132, 0), day = S.cur;
+    var day = S.cur, c = dayData(day).cancion;
     S.gift.getWorldPosition(S.v3); notes(S.v3.clone());
+    if (c && c.audio) {
+      // adelanto de la canción real; la completa se escucha en la nota
+      if (S.peekOn) return;
+      var dur = playPeek(c);
+      sp = 5; S.peekOn = true;
+      var spin = setInterval(function () { if (S.peekOn) sp = Math.max(sp, 3); else clearInterval(spin); }, 400);
+      if (S.special === 'caja' && S.phase === 'wait') {
+        S.phase = 'played'; setHint('♪ un adelanto de nuestra canción…');
+        after(Math.max(3, dur - 1.6), function () { if (S.cur === day && S.special === 'caja') showCard(day); });
+      }
+      return;
+    }
+    sp = 5; S.snd.duck(0.1); var d = S.snd.melody(CAJITA, 132, 0);
     after(d + 0.5, function () { S.snd.duck(S.ambVol); });
     if (S.special === 'caja' && S.phase === 'wait') { S.phase = 'played'; setHint(''); after(3.4, function () { if (S.cur === day && S.special === 'caja') showCard(day); }); }
   };
@@ -1313,7 +1329,8 @@ function showCard(d) {
   txt.addEventListener('click', function () { if (S.finishInk) S.finishInk(); });
   if (day.deseos) { var ul = el('ul', 'adv-wishes', null, rest); day.deseos.forEach(function (w) { el('li', null, w, ul); }); }
   if (day.razon) { var rz = el('p', 'adv-rz', null, rest); el('b', null, 'Razón ' + d + ' de 24', rz); el('span', null, ' ' + day.razon, rz); }
-  if (day.cancion) {
+  if (day.cancion && day.cancion.audio) songButton(day.cancion, rest);
+  else if (day.cancion) {
     var sg = el('a', 'adv-song', null, rest); sg.href = day.cancion.url; sg.target = '_blank'; sg.rel = 'noopener';
     el('b', null, '▶ ' + day.cancion.t, sg); el('span', null, day.cancion.a + ' · se abre en YouTube', sg);
     sg.addEventListener('click', function () { S.snd.stopMelody(); pauseAmb(true); });
@@ -1389,6 +1406,85 @@ function paintLight(dir) {
   S.lightPrev.style.display = S.lightNext.style.display = n > 1 ? 'block' : 'none';
   if (dir && im.animate) { S.snd.tap(); im.animate([{ transform: 'translateX(' + dir * 70 + 'px) scale(.9) rotate(' + dir * 4 + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'ease-out' }); }
 }
+/* ---------- canción real (mp3 en public/audio) ---------- */
+function getSong(c) {
+  S.songs = S.songs || {};
+  var s = S.songs[c.audio];
+  if (s) return s;
+  var a = new Audio();
+  a.preload = 'auto'; a.setAttribute('playsinline', ''); a.src = (S.base || '') + c.audio;
+  s = { el: a, gain: null, mode: null, timer: 0 };
+  // por Web Audio: fundidos que sí funcionan en iPhone (allí audio.volume no se puede cambiar)
+  try { s.gain = S.snd.track(a) || null; } catch (e) { s.gain = null; }
+  // listeners una sola vez; la nota abierta se registra en s.ui
+  var ui = function (k) { if (s.ui) s.ui[k](); };
+  a.addEventListener('timeupdate', function () { ui('prog'); });
+  a.addEventListener('play', function () { ui('paint'); });
+  a.addEventListener('pause', function () { ui('paint'); });
+  a.addEventListener('ended', function () { s.mode = null; if (S) S.snd.duck(S.ambVol); ui('paint'); ui('prog'); });
+  S.songs[c.audio] = s;
+  return s;
+}
+function songVol(s, v, sec) {
+  if (!s.gain) { s.el.volume = v; return; }
+  var g = s.gain.gain, t = S.snd.time();
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+  if (sec) g.linearRampToValueAtTime(v, t + sec); else g.setValueAtTime(v, t);
+}
+function songPlay(s) { var p = s.el.play(); if (p && p.catch) p.catch(function () {}); }
+/** Adelanto del coro (al tocar la caja musical). Devuelve su duración en segundos. */
+function playPeek(c) {
+  var s = getSong(c), ad = c.adelanto || {}, start = ad.inicio || 0, dur = ad.duracion || 14, a = s.el;
+  clearTimeout(s.timer); s.mode = 'peek';
+  S.snd.resume(); S.snd.stopMelody(); S.snd.duck(0.04);
+  songVol(s, 0);
+  var go = function () {
+    try { a.currentTime = start; } catch (e) { /* aún sin metadatos */ }
+    songVol(s, 1, 0.9);
+  };
+  songPlay(s); // dentro del toque: iPhone exige gesto para reproducir
+  if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+  s.timer = setTimeout(function () { stopSong(s, 1.6); }, dur * 1000);
+  return dur;
+}
+function stopSong(s, fade) {
+  clearTimeout(s.timer);
+  var wasPeek = s.mode === 'peek';
+  s.mode = null;
+  songVol(s, 0, fade || 0.25);
+  s.timer = setTimeout(function () {
+    s.el.pause();
+    if (!S) return;
+    if (wasPeek) S.peekOn = false;
+    if (s.ui) { s.ui.paint(); s.ui.prog(); }
+    if (S.ambVol) S.snd.duck(S.ambVol);
+  }, ((fade || 0.25) + 0.05) * 1000);
+}
+function stopAllSongs() {
+  S.peekOn = false;
+  for (var k in (S.songs || {})) { var s = S.songs[k]; if (s.mode || !s.el.paused) stopSong(s, 0.3); }
+}
+/** Botón de la nota: reproduce la canción completa aquí mismo. */
+function songButton(c, parent) {
+  var s = getSong(c), b = el('button', 'adv-song adv-play', null, parent);
+  var ti = el('b', null, '', b), sub = el('span', null, '', b), bar = el('i', 'adv-prog', null, b);
+  var paint = function () {
+    var on = s.mode === 'full' && !s.el.paused;
+    ti.textContent = (on ? '❚❚ ' : '▶ ') + c.t;
+    sub.textContent = c.a + (on ? ' · sonando' : s.el.currentTime > 1 && s.mode === 'full' ? ' · en pausa' : ' · toca para escucharla');
+    b.setAttribute('aria-label', (on ? 'Pausar ' : 'Reproducir ') + c.t);
+  };
+  var prog = function () { var d = s.el.duration; bar.style.transform = 'scaleX(' + (s.mode === 'full' && d ? s.el.currentTime / d : 0) + ')'; };
+  s.ui = { paint: paint, prog: prog };
+  b.addEventListener('click', function () {
+    S.snd.resume();
+    if (s.mode === 'full' && !s.el.paused) { s.el.pause(); S.snd.duck(S.ambVol); paint(); return; }
+    clearTimeout(s.timer); S.peekOn = false;
+    if (s.mode !== 'full') { try { s.el.currentTime = 0; } catch (e) { /* sin metadatos */ } }
+    s.mode = 'full'; S.snd.stopMelody(); S.snd.duck(0.04); songVol(s, 1, 0.3); songPlay(s); paint();
+  });
+  paint(); prog();
+}
 function pauseAmb(p) {
   S.ambVol = p ? 0 : 0.5; S.snd.duck(S.ambVol);
   if (S.ambBtn) S.ambBtn.textContent = p ? 'reanudar la música del árbol' : 'pausar la música del árbol';
@@ -1418,6 +1514,7 @@ function closeGift() {
   S.mode = 'busy'; S.special = null; S.phase = null; S.blowing = false; S.fwUntil = 0;
   S.snd.blow(false); S.snd.stopMelody(); S.snd.duck(S.ambVol); S.snd.whoosh();
   if (S.audioEl) { try { S.audioEl.pause(); } catch (e) {} S.audioEl = null; }
+  stopAllSongs();
   clearInterval(S.typeT); S.typeT = null; clearTimeout(S.toastT); S.toast.classList.remove('on');
   S.card.classList.remove('on'); S.big.classList.remove('on'); S.light.classList.remove('on'); setHint('');
   S.gift = null; S.giftTick = null; S.giftTap = null; S.sb = null;
@@ -1468,7 +1565,7 @@ function hide() {
   S.root.classList.remove('on');
   if (S.o.onClose) S.o.onClose();
   if (g) { g.style.transition = 'transform 1.2s cubic-bezier(.2,.8,.2,1), opacity .9s ease'; g.style.transform = 'none'; g.style.opacity = '1'; }
-  S.snd.whoosh(); S.snd.stopAmb();
+  S.snd.whoosh(); S.snd.stopAmb(); stopAllSongs();
   setTimeout(function () { if (!S) return; S.running = false; cancelAnimationFrame(S.raf); S.root.style.display = 'none'; S.tws = []; clearParts(); }, 1200);
 }
 function fail(e) {
@@ -1539,9 +1636,13 @@ export function destroy() {
   S.running = false; cancelAnimationFrame(S.raf);
   try { S.snd.stopAmb(); S.snd.blow(false); } catch (e) { /* sin audio */ }
   clearInterval(S.typeT); clearTimeout(S.toastT);
+  for (var k in (S.songs || {})) { clearTimeout(S.songs[k].timer); S.songs[k].el.pause(); }
   if (S.onResize) window.removeEventListener('resize', S.onResize);
   if (S.onVis) document.removeEventListener('visibilitychange', S.onVis);
   if (S.root && S.root.parentNode) S.root.parentNode.removeChild(S.root);
   try { S.ren.dispose(); } catch (e) { /* ya liberado */ }
   S = null;
 }
+
+// solo en `npm run dev`: atajos para probar regalos desde la consola (no existe en el build)
+if (import.meta.env.DEV) window.__adviento = { openDay: function (d) { if (S && S.mode === 'tree') openDay(d); } };
