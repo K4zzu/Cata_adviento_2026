@@ -171,7 +171,8 @@
       "fotos": [
         "fotos/f29.jpg",
         "fotos/f31.jpg",
-        "fotos/f30.jpg"
+        "fotos/f30.jpg",
+        "fotos/f62.jpg"
       ],
       "razon": "porque hay canciones que ya solo suenan a ti.",
       "cancion": {
@@ -193,7 +194,8 @@
       "fotos": [
         "fotos/f52.jpg",
         "fotos/f37.jpg",
-        "fotos/f53.jpg"
+        "fotos/f53.jpg",
+        "fotos/f60.jpg"
       ],
       "razon": "por la ternura con la que tratas todo lo que respira."
     },
@@ -218,6 +220,7 @@
       "texto": "Yo empujo el columpio; tú encárgate de mirar lejos.\n\nCada vez que hay luna llena nos avisamos, porque dicen que es la luna de los locos. Y qué bueno estar loco contigo.\n\nTe quiero de aquí a la luna, ida y vuelta, con escala en todos los atardeceres.",
       "fotos": [
         "fotos/f30.jpg",
+        "fotos/f57.jpg",
         "fotos/f35.jpg",
         "fotos/f33.jpg",
         "fotos/f32.jpg"
@@ -288,7 +291,9 @@
       "fotos": [
         "fotos/f02.jpg",
         "fotos/f03.jpg",
-        "fotos/f12.jpg"
+        "fotos/f12.jpg",
+        "fotos/f59.jpg",
+        "fotos/f58.jpg"
       ],
       "razon": "porque llevas puesto un pedacito de nosotros."
     },
@@ -328,6 +333,7 @@
       "fotos": [
         "fotos/f39.jpg",
         "fotos/f56.jpg",
+        "fotos/f61.jpg",
         "fotos/f51.jpg",
         "fotos/f28.jpg",
         "fotos/f01.jpg",
@@ -397,7 +403,13 @@
         "fotos/f53.jpg",
         "fotos/f54.jpg",
         "fotos/f55.jpg",
-        "fotos/f56.jpg"
+        "fotos/f56.jpg",
+        "fotos/f57.jpg",
+        "fotos/f58.jpg",
+        "fotos/f59.jpg",
+        "fotos/f60.jpg",
+        "fotos/f61.jpg",
+        "fotos/f62.jpg"
       ],
       "razon": "por todas las anteriores, juntas."
     }
